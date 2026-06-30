@@ -28,3 +28,35 @@ app.post("/produtos", async (req, res) => {
 app.listen(PORT, () => {
   console.log(`server rodando em http://localhost:${PORT}`);
 });
+
+app.put("/produtos/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { nome, categoria, quantidade } = req.body;
+
+    const produtoAtualizado = await prisma.Produtos.update({
+      where: { id: Number(id) }, 
+      data: {
+        nome,
+        categoria,
+        quantidade: quantidade !== undefined ? parseInt(quantidade, 10) : undefined
+      }
+    });
+
+    return res.status(200).json(produtoAtualizado);
+  } catch (error) {
+    if (error.code === "P2025") {
+      return res.status(404).json({ error: "Produto não encontrado." });
+    }
+    return res.status(500).json({ error: "Erro ao atualizar o Produto." });
+  }
+});
+
+app.delete("/produtos/:id", async(req, res) =>{
+  const {id} = req.params
+  await prisma.produtos.delete({
+     where: {id: Number(id)}
+  })
+
+  res.status(204).send() 
+})
